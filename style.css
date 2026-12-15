@@ -1,0 +1,206 @@
+@font-face {
+  font-family: 'OutlinePixel';
+  src: url('assets/fonts/outline_pixel-7.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'OutlinePixelSolid';
+  src: url('assets/fonts/outline_pixel-7_solid.ttf') format('truetype');
+}
+
+:root {
+  --bg-color: #0b0c16;
+  --panel-bg: #141624;
+  --accent-blue: #3d79f2;
+  --accent-purple: #c800c8;
+  --text-primary: #e6e6fa;
+  --text-muted: #8b92af;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+header.top-bar {
+  width: 900px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header h1 {
+  font-family: 'OutlinePixel', cursive, sans-serif;
+  font-size: 2.2rem;
+  color: #9696fa;
+  text-shadow: 0 0 12px rgba(150, 150, 250, 0.6);
+  letter-spacing: 2px;
+}
+
+.audio-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.audio-btn {
+  background: var(--panel-bg);
+  color: var(--text-muted);
+  border: 1px solid #2c3354;
+  font-family: 'OutlinePixelSolid', monospace, sans-serif;
+  font-size: 0.95rem;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.audio-btn:hover {
+  color: var(--text-primary);
+  border-color: #4f5d96;
+}
+
+.audio-btn:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.audio-btn.active {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(61, 121, 242, 0.35), rgba(150, 61, 242, 0.35));
+  border-color: #6b8cff;
+  box-shadow: 0 0 10px rgba(61, 121, 242, 0.25);
+}
+
+.game-container {
+  position: relative;
+  width: 900px;
+  height: 700px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(61, 121, 242, 0.3);
+  border: 2px solid #232840;
+  border-radius: 4px;
+  background: #000;
+  overflow: hidden;
+}
+
+canvas#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Audio / Start overlay */
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(11, 12, 22, 0.88);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: opacity 0.3s ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay h2 {
+  font-family: 'OutlinePixel', cursive, sans-serif;
+  font-size: 1.8rem;
+  color: #e6e6fa;
+  margin-bottom: 16px;
+}
+
+.overlay p {
+  color: var(--text-muted);
+  font-size: 1rem;
+  margin-bottom: 24px;
+}
+
+.start-btn {
+  background: linear-gradient(135deg, #3d79f2, #963df2);
+  color: white;
+  border: none;
+  font-family: 'OutlinePixelSolid', monospace, sans-serif;
+  font-size: 1.3rem;
+  padding: 14px 36px;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(61, 121, 242, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.start-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 20px rgba(61, 121, 242, 0.6);
+}
+
+.start-btn:active {
+  transform: translateY(0);
+}
+
+/* Controls guide card */
+.controls-guide {
+  width: 900px;
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.control-card {
+  background: var(--panel-bg);
+  border: 1px solid #232840;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+.control-card h3 {
+  color: #9696fa;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #232840;
+  padding-bottom: 4px;
+}
+
+.control-card ul {
+  list-style: none;
+  line-height: 1.5;
+}
+
+.kbd {
+  display: inline-block;
+  background: #2a2f4c;
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: monospace;
+  font-size: 0.82rem;
+  border: 1px solid #3d436a;
+}

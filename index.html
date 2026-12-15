@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fate/Stay Night - Standalone Web Edition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top-bar">
+    <h1>FATE / STAY NIGHT</h1>
+    <div class="audio-controls" role="group" aria-label="Audio controls">
+      <button id="musicToggleBtn" type="button" class="audio-btn" aria-pressed="false">
+        Music: OFF
+      </button>
+      <button id="sfxToggleBtn" type="button" class="audio-btn active" aria-pressed="true">
+        Sound FX: ON
+      </button>
+    </div>
+  </header>
+
+  <div class="game-container">
+    <canvas id="gameCanvas" width="900" height="700"></canvas>
+    
+    <div id="startOverlay" class="overlay">
+      <h2>FATE / STAY NIGHT</h2>
+      <p>HTML5 / JavaScript Standalone Edition</p>
+      <button id="startBtn" type="button" class="start-btn">CLICK TO PLAY</button>
+    </div>
+  </div>
+
+  <div class="controls-guide">
+    <div class="control-card">
+      <h3>Menu Navigation</h3>
+      <ul>
+        <li><span class="kbd">↑</span> / <span class="kbd">↓</span> : Navigate menu items</li>
+        <li><span class="kbd">←</span> / <span class="kbd">→</span> : Change selected character</li>
+        <li><span class="kbd">Enter</span> : Confirm / Select</li>
+        <li><span class="kbd">Esc</span> : Exit / Back</li>
+      </ul>
+    </div>
+    <div class="control-card">
+      <h3>Player 1 Controls</h3>
+      <ul>
+        <li><span class="kbd">←</span> / <span class="kbd">→</span> : Movement</li>
+        <li><span class="kbd">↑</span> : Jump (Release early for short-hop)</li>
+        <li><span class="kbd">↓</span> : Attack</li>
+      </ul>
+    </div>
+    <div class="control-card">
+      <h3>Player 2 Controls (2P Mode)</h3>
+      <ul>
+        <li><span class="kbd">A</span> / <span class="kbd">D</span> : Movement</li>
+        <li><span class="kbd">W</span> : Jump</li>
+        <li><span class="kbd">S</span> : Attack</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Modular ES6 Application Entry Point -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
