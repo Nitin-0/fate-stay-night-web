@@ -4,8 +4,9 @@
  * ============================================================================
  */
 
-import { SCREEN_WIDTH, SCREEN_HEIGHT, State } from '../config.js';
+import { State } from '../config.js';
 import { assets } from '../assets.js';
+import { drawMenuScreen } from '../ui/hud.js';
 
 export class SinglePlayerMenuScene {
   constructor(game) {
@@ -52,24 +53,12 @@ export class SinglePlayerMenuScene {
   }
 
   draw(ctx) {
-    ctx.drawImage(assets.images['night'], 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    ctx.drawImage(assets.images['excalibur'], 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#9696fa';
-    ctx.font = '48px OutlinePixel, monospace, sans-serif';
-    ctx.fillText('Fate/Stay Night Game', SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30);
-
     const items = [
       'Play',
       `Character: ${this.characters[this.selectedChar]}`,
       'Back'
     ];
-    ctx.font = '24px OutlinePixelSolid, monospace, sans-serif';
-    items.forEach((item, idx) => {
-      ctx.fillStyle = this.menuIndex === idx ? '#c800c8' : '#c8c8c8';
-      ctx.fillText(item, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 30 + idx * 35);
-    });
+    drawMenuScreen(ctx, assets, items, this.menuIndex);
   }
 }
 
@@ -125,24 +114,12 @@ export class TwoPlayerMenuScene {
   }
 
   draw(ctx) {
-    ctx.drawImage(assets.images['night'], 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    ctx.drawImage(assets.images['excalibur'], 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#9696fa';
-    ctx.font = '48px OutlinePixel, monospace, sans-serif';
-    ctx.fillText('Fate/Stay Night Game', SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30);
-
     const items = [
       'Play',
       `Player 1: ${this.characters[this.p1Char]}`,
       `Player 2: ${this.characters[this.p2Char]}`,
       'Back'
     ];
-    ctx.font = '24px OutlinePixelSolid, monospace, sans-serif';
-    items.forEach((item, idx) => {
-      ctx.fillStyle = this.menuIndex === idx ? '#c800c8' : '#c8c8c8';
-      ctx.fillText(item, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 30 + idx * 35);
-    });
+    drawMenuScreen(ctx, assets, items, this.menuIndex);
   }
 }

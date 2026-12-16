@@ -7,10 +7,21 @@
 import { Rect, Physics } from '../physics.js';
 import { assets } from '../assets.js';
 
+let hitFlashCanvas = null;
+function getHitFlashCanvas(width, height) {
+  if (!hitFlashCanvas) {
+    hitFlashCanvas = document.createElement('canvas');
+  }
+  if (hitFlashCanvas.width !== width) hitFlashCanvas.width = width;
+  if (hitFlashCanvas.height !== height) hitFlashCanvas.height = height;
+  return hitFlashCanvas;
+}
+
 export class Player extends Physics {
   constructor(keys, startLocation, direction = 'right') {
     super();
     this.name = 'Servant';
+    this.level = 1;
     this.health = 5;
     this.maxHealth = 5;
     this.jumpPower = 12.0;
@@ -41,6 +52,7 @@ export class Player extends Physics {
     this.attackCounter = 0;
     this.hurt = false;
     this.hurtCounter = 0;
+    this.hitFlashTimer = 0;
 
     // Animation Timing
     this.frameId = 0;
@@ -64,6 +76,7 @@ export class Player extends Physics {
       this.health -= 1;
       this.hurt = true;
       this.hurtCounter = 20;
+      this.hitFlashTimer = 10;
       this.x_vel = attackerDir === 'right' ? 10 : -10;
       assets.playSound('hit');
       return true;
@@ -168,6 +181,9 @@ export class Player extends Physics {
   }
 
   update(obstacles) {
+    if (this.hitFlashTimer > 0) {
+      this.hitFlashTimer--;
+    }
     this.adjustImages();
     if (!this.hurt && this.directionStack.length > 0) {
       if (this.direction === 'left') {
@@ -274,9 +290,29 @@ export class Player extends Physics {
 
     const rx = targetRect.x - (camera ? camera.x : 0);
     const ry = targetRect.y - (camera ? camera.y : 0);
+    const isFlashingWhite = this.hitFlashTimer > 0 && Math.floor(this.hitFlashTimer / 2) % 2 === 1;
 
     ctx.save();
-    if (frame.flip) {
+    if (isFlashingWhite) {
+      const scratch = getHitFlashCanvas(targetRect.width, targetRect.height);
+      const sctx = scratch.getContext('2d');
+      sctx.clearRect(0, 0, targetRect.width, targetRect.height);
+      sctx.save();
+      sctx.globalCompositeOperation = 'source-over';
+      if (frame.flip) {
+        sctx.translate(targetRect.width, 0);
+        sctx.scale(-1, 1);
+      }
+      sctx.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, 0, 0, targetRect.width, targetRect.height);
+      sctx.restore();
+
+      sctx.globalCompositeOperation = 'source-atop';
+      sctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      sctx.fillRect(0, 0, targetRect.width, targetRect.height);
+      sctx.globalCompositeOperation = 'source-over';
+
+      ctx.drawImage(scratch, rx, ry);
+    } else if (frame.flip) {
       ctx.translate(rx + targetRect.width, ry);
       ctx.scale(-1, 1);
       ctx.drawImage(frame.img, frame.sx, frame.sy, frame.sw, frame.sh, 0, 0, targetRect.width, targetRect.height);

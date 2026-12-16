@@ -81,8 +81,8 @@ export class Caster extends Player {
   constructor(keys, startLocation, direction = 'right') {
     super(keys, startLocation, direction);
     this.name = 'Caster';
-    this.health = 3;
-    this.maxHealth = 3;
+    this.health = 10;
+    this.maxHealth = 10;
     this.maxSpeed = 5;
     this.agility = 1;
     this.jumpPower = 13.0;

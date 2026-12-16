@@ -8,6 +8,8 @@ import { SCREEN_WIDTH, SCREEN_HEIGHT, State } from '../config.js';
 import { assets } from '../assets.js';
 import { getSimpleMap } from '../world/maps.js';
 import { Saber, Archer, Caster, Assassin } from '../entities/servants.js';
+import { drawPlayerHUD } from '../ui/hud.js';
+import { HitEffectManager } from '../ui/effects.js';
 
 export class TwoPlayerGameScene {
   constructor(game, p1Index, p2Index) {
@@ -22,6 +24,7 @@ export class TwoPlayerGameScene {
 
     this.p1 = new classes[p1Index](p1Keys, [800, 200], 'left');
     this.p2 = new classes[p2Index](p2Keys, [200, 200], 'right');
+    this.effects = new HitEffectManager();
   }
 
   onEnter() {
@@ -37,11 +40,15 @@ export class TwoPlayerGameScene {
     // Attacks
     if (key === this.p1.DOWN_KEY && !this.p1.attacking && !this.p1.hurt) {
       const p1Box = this.p1.direction === 'left' ? this.p1.attackLeftRect : this.p1.attackRightRect;
-      this.p2.receiveAttack(this.p1.direction, p1Box);
+      if (this.p2.receiveAttack(this.p1.direction, p1Box)) {
+        this.effects.spawnHit(this.p2.rect, this.p1.direction, this.p1.name);
+      }
     }
     if (key === this.p2.DOWN_KEY && !this.p2.attacking && !this.p2.hurt) {
       const p2Box = this.p2.direction === 'left' ? this.p2.attackLeftRect : this.p2.attackRightRect;
-      this.p1.receiveAttack(this.p2.direction, p2Box);
+      if (this.p1.receiveAttack(this.p2.direction, p2Box)) {
+        this.effects.spawnHit(this.p1.rect, this.p2.direction, this.p2.name);
+      }
     }
 
     this.p1.handleKeyDown(key, this.obstacles);
@@ -65,6 +72,7 @@ export class TwoPlayerGameScene {
 
     this.p1.update(this.obstacles);
     this.p2.update(this.obstacles);
+    this.effects.update();
   }
 
   draw(ctx) {
@@ -74,7 +82,13 @@ export class TwoPlayerGameScene {
     this.obstacles.forEach(ob => ob.draw(ctx, null));
     this.p1.draw(ctx, null);
     this.p2.draw(ctx, null);
+    this.effects.draw(ctx, null);
 
+    // Ornate Player HUDs
+    drawPlayerHUD(ctx, this.p1, { align: 'right', barColor: '#3d79f2' });
+    drawPlayerHUD(ctx, this.p2, { align: 'left', barColor: '#e63946' });
+
+    /*
     // HUD P1 (Right)
     if (this.p1.faceImage) {
       ctx.drawImage(this.p1.faceImage, SCREEN_WIDTH - 180, 0, 180, 200);
@@ -107,5 +121,6 @@ export class TwoPlayerGameScene {
     ctx.fillRect(12, 44, 116 * Math.max(0, this.p2.health / this.p2.maxHealth), 10);
     ctx.strokeStyle = '#fff';
     ctx.strokeRect(10, 42, 120, 14);
+    */
   }
 }

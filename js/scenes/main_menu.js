@@ -4,8 +4,9 @@
  * ============================================================================
  */
 
-import { SCREEN_WIDTH, SCREEN_HEIGHT, State } from '../config.js';
+import { State } from '../config.js';
 import { assets } from '../assets.js';
+import { drawMenuScreen } from '../ui/hud.js';
 
 export class MainMenuScene {
   constructor(game) {
@@ -44,18 +45,6 @@ export class MainMenuScene {
   }
 
   draw(ctx) {
-    ctx.drawImage(assets.images['night'], 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    ctx.drawImage(assets.images['excalibur'], 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#9696fa';
-    ctx.font = '48px OutlinePixel, monospace, sans-serif';
-    ctx.fillText('Fate/Stay Night Game', SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30);
-
-    ctx.font = '24px OutlinePixelSolid, monospace, sans-serif';
-    this.options.forEach((opt, idx) => {
-      ctx.fillStyle = this.selected === idx ? '#c800c8' : '#c8c8c8';
-      ctx.fillText(opt, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 30 + idx * 35);
-    });
+    drawMenuScreen(ctx, assets, this.options, this.selected);
   }
 }

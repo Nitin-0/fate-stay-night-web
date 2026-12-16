@@ -10,6 +10,8 @@ import { assets } from '../assets.js';
 import { getComplexMap, HolyGrail } from '../world/maps.js';
 import { Saber, Archer, Caster, Assassin } from '../entities/servants.js';
 import { AIController } from '../entities/ai.js';
+import { drawPlayerHUD } from '../ui/hud.js';
+import { HitEffectManager } from '../ui/effects.js';
 
 export class SinglePlayerGameScene {
   constructor(game, charIndex) {
@@ -23,6 +25,7 @@ export class SinglePlayerGameScene {
     const pKeys = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
     const classes = [Saber, Archer, Caster];
     this.player = new classes[charIndex](pKeys, [120, 570], 'right');
+    this.effects = new HitEffectManager();
 
     const npcCoords = [
       [520, 575], [170, 315], [800, 200], [395, 135],
@@ -30,7 +33,7 @@ export class SinglePlayerGameScene {
     ];
     this.npcs = npcCoords.map(pos => {
       const servant = new Assassin({ up: 'w', down: 's', left: 'a', right: 'd' }, pos, 'left');
-      return new AIController(servant, this.obstacles, this.player);
+      return new AIController(servant, this.obstacles, this.player, this.effects);
     });
   }
 
@@ -45,7 +48,11 @@ export class SinglePlayerGameScene {
     }
     if (key === this.player.DOWN_KEY && !this.player.attacking && !this.player.hurt) {
       const attackBox = this.player.direction === 'left' ? this.player.attackLeftRect : this.player.attackRightRect;
-      this.npcs.forEach(npc => npc.servant.receiveAttack(this.player.direction, attackBox));
+      this.npcs.forEach(npc => {
+        if (npc.servant.receiveAttack(this.player.direction, attackBox)) {
+          this.effects.spawnHit(npc.servant.rect, this.player.direction, this.player.name);
+        }
+      });
     }
     this.player.handleKeyDown(key, this.obstacles);
   }
@@ -73,6 +80,7 @@ export class SinglePlayerGameScene {
     // Updates
     this.player.update(this.obstacles);
     this.npcs.forEach(npc => npc.update());
+    this.effects.update();
 
     // Center camera on player & clamp to level boundaries
     this.camera.centerx = this.player.rect.centerx;
@@ -86,32 +94,13 @@ export class SinglePlayerGameScene {
 
     // Draw game world
     this.obstacles.forEach(ob => ob.draw(ctx, this.camera));
-    this.npcs.forEach(npc => npc.servant.draw(ctx, this.camera));
+    this.npcs.forEach(npc => npc.draw(ctx, this.camera));
     this.player.draw(ctx, this.camera);
     this.fakeObstacles.forEach(ob => ob.draw(ctx, this.camera));
     this.holyGrail.draw(ctx, this.camera);
+    this.effects.draw(ctx, this.camera);
 
-    // HUD (Fixed on screen)
-    if (this.player.faceImage) {
-      ctx.save();
-      ctx.translate(180, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(this.player.faceImage, 0, 0, 180, 200);
-      ctx.restore();
-    }
-
-    ctx.fillStyle = '#c8c8c8';
-    ctx.font = '24px OutlinePixelSolid, monospace, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(this.player.name, 10, 30);
-
-    // Graphical Health Bar
-    ctx.fillStyle = '#222';
-    ctx.fillRect(10, 42, 120, 14);
-    ctx.fillStyle = '#ff3c3c';
-    const hpPct = Math.max(0, this.player.health / this.player.maxHealth);
-    ctx.fillRect(12, 44, 116 * hpPct, 10);
-    ctx.strokeStyle = '#fff';
-    ctx.strokeRect(10, 42, 120, 14);
+    // Ornate Player HUD (Fixed on screen)
+    drawPlayerHUD(ctx, this.player, { align: 'left', barColor: '#e63946' });
   }
 }

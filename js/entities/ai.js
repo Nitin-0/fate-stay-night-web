@@ -5,12 +5,14 @@
  */
 
 import { assets } from '../assets.js';
+import { drawEnemyHealthBar } from '../ui/hud.js';
 
 export class AIController {
-  constructor(servant, obstacles, player) {
+  constructor(servant, obstacles, player, effects = null) {
     this.servant = servant;
     this.obstacles = obstacles;
     this.player = player;
+    this.effects = effects;
     this.lastAttackTime = 0;
     this.patrolSpeed = 2.5; // Smooth, balanced patrol speed
   }
@@ -51,7 +53,9 @@ export class AIController {
           this.lastAttackTime = now;
           assets.playSound(this.servant.attackSound);
           const attackBox = this.servant.direction === 'left' ? this.servant.attackLeftRect : this.servant.attackRightRect;
-          this.player.receiveAttack(this.servant.direction, attackBox);
+          if (this.player.receiveAttack(this.servant.direction, attackBox) && this.effects) {
+            this.effects.spawnHit(this.player.rect, this.servant.direction, this.servant.name);
+          }
         }
       }
     }
@@ -69,5 +73,10 @@ export class AIController {
       this.servant.x_vel = 0;
     }
     this.servant.update(this.obstacles);
+  }
+
+  draw(ctx, camera) {
+    this.servant.draw(ctx, camera);
+    drawEnemyHealthBar(ctx, this.servant, camera);
   }
 }
