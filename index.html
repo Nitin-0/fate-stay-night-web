@@ -1,64 +1,138 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fate/Stay Night - Standalone Web Edition</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d20">
+  <title>Fate / Stay Night — Web Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <header class="top-bar">
-    <h1>FATE / STAY NIGHT</h1>
-    <div class="audio-controls" role="group" aria-label="Audio controls">
-      <button id="musicToggleBtn" type="button" class="audio-btn" aria-pressed="false">
-        Music: OFF
-      </button>
-      <button id="sfxToggleBtn" type="button" class="audio-btn active" aria-pressed="true">
-        Sound FX: ON
-      </button>
+  <div class="app-shell" id="appShell">
+    <div class="game-stage" id="gameStage" aria-hidden="true">
+      <div class="game-container">
+        <canvas id="gameCanvas" width="900" height="700"></canvas>
+      </div>
     </div>
-  </header>
 
-  <div class="game-container">
-    <canvas id="gameCanvas" width="900" height="700"></canvas>
-    
-    <div id="startOverlay" class="overlay">
-      <h2>FATE / STAY NIGHT</h2>
-      <p>HTML5 / JavaScript Standalone Edition</p>
-      <button id="startBtn" type="button" class="start-btn">CLICK TO PLAY</button>
-    </div>
+    <main class="game-menu" id="gameMenu">
+      <div class="backdrop" aria-hidden="true"></div>
+      <div class="backdrop-shade" aria-hidden="true"></div>
+      <div class="moon-glow" aria-hidden="true"></div>
+      <div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="brand" href="#" id="brandHome" aria-label="Fate Stay Night home">
+          <span class="brand-mark">⚜</span>
+          <span class="brand-name">FATE <i>/</i> STAY NIGHT</span>
+        </a>
+        <div class="top-rule" aria-hidden="true"></div>
+        <div class="audio-controls">
+          <button class="audio-toggle" id="musicToggle" type="button" aria-pressed="false">
+            <span class="audio-icon" aria-hidden="true">♫</span>
+            <span>MUSIC: <b id="musicState">OFF</b></span>
+          </button>
+          <span class="audio-divider"></span>
+          <button class="audio-toggle" id="sfxToggle" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13.5-.5a5 5 0 0 1 0 7m2.5-9.5a8.5 8.5 0 0 1 0 12"/></svg>
+            <span>SOUND FX: <b id="sfxState">ON</b></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="menu-hero">
+        <section class="title-block" aria-label="Game title">
+          <div class="title-crest" aria-hidden="true">
+            <svg viewBox="0 0 200 160" fill="none">
+              <path d="M100 6C108 42 132 62 184 72C136 84 114 106 100 154C86 106 64 84 16 72C68 62 92 42 100 6Z" fill="currentColor"/>
+              <path d="M100 26C104 52 120 66 154 72C120 78 104 92 100 128C96 92 80 78 46 72C80 66 96 52 100 26Z" fill="#080d20" fill-opacity="0.45"/>
+            </svg>
+          </div>
+          <div class="title-main">Fate</div>
+          <div class="title-sub">stay night</div>
+          <div class="title-divider"><span>✦</span></div>
+          <p>HTML5&nbsp; / &nbsp;JavaScript Web Edition</p>
+          <div class="title-ornament"><span></span>⚜<span></span></div>
+        </section>
+
+        <section class="radial-menu" id="radialMenu" aria-label="Main menu">
+          <div class="outer-ring"></div>
+          <div class="inner-ring"></div>
+          <div class="crosshair-axis crosshair-x" aria-hidden="true">
+            <span class="star-tip star-left">✦</span>
+            <span class="star-tip star-right">✦</span>
+          </div>
+          <div class="crosshair-axis crosshair-y" aria-hidden="true">
+            <span class="star-tip star-top">✦</span>
+            <span class="star-tip star-bottom">✦</span>
+          </div>
+          <div class="center-orbit" aria-hidden="true"></div>
+
+          <button class="center-play menu-action" data-action="play" type="button" aria-label="Choose game mode">
+            <span class="play-crest" aria-hidden="true">⚜</span>
+            <span class="play-label">CLICK TO PLAY</span>
+            <span class="play-rule"></span>
+          </button>
+
+          <button class="radial-item item-story menu-action" data-action="story" type="button">
+            <span class="radial-icon book-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 42"><path d="M24 9C18 4 10 4 4 6v27c7-2 14-1 20 4V9Zm0 0c6-5 14-5 20-3v27c-7-2-14-1-20 7V9Z"/><path d="M9 12c4-1 8 0 11 2M9 18c4-1 8 0 11 2m19-8c-4-1-8 0-11 2m11 4c-4-1-8 0-11 2"/></svg>
+            </span><span>STORY</span>
+          </button>
+          <button class="radial-item item-settings menu-action" data-action="settings" type="button">
+            <span class="radial-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M20 3h8l1.4 5.2a17 17 0 0 1 3.8 1.6l4.8-2.5 5.7 5.7-2.5 4.8a17 17 0 0 1 1.6 3.8L48 23v8l-5.2 1.4a17 17 0 0 1-1.6 3.8l2.5 4.8-5.7 5.7-4.8-2.5a17 17 0 0 1-3.8 1.6L28 51h-8l-1.4-5.2a17 17 0 0 1-3.8-1.6L10 46.7l-5.7-5.7 2.5-4.8a17 17 0 0 1-1.6-3.8L0 31v-8l5.2-1.4a17 17 0 0 1 1.6-3.8l-2.5-4.8L10 7.3l4.8 2.5a17 17 0 0 1 3.8-1.6L20 3Z" transform="translate(3 -3) scale(.88)"/><circle cx="24" cy="24" r="8"/></svg>
+            </span><span>SETTINGS</span>
+          </button>
+          <button class="radial-item item-controls menu-action" data-action="controls" type="button">
+            <span class="radial-icon" aria-hidden="true">
+              <svg viewBox="0 0 52 40"><path d="M13 7h26c5 0 8 4 9 9l2 12c1 6-5 9-9 5l-8-7H19l-8 7c-4 4-10 1-9-5l2-12c1-5 4-9 9-9Z"/><path d="M15 13v12m-6-6h12m17-3h.1m5 7h.1"/></svg>
+            </span><span>CONTROLS</span>
+          </button>
+          <button class="radial-item item-achievements menu-action" data-action="achievements" type="button">
+            <span class="radial-icon trophy-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M14 5h20v8c0 10-4 15-10 15s-10-5-10-15V5Zm10 23v9m-9 0h18m-22 6h26M14 10H5v5c0 7 4 10 11 10m18-15h9v5c0 7-4 10-11 10"/></svg>
+            </span><span>ACHIEVEMENTS</span>
+          </button>
+          <button class="radial-item item-about menu-action" data-action="about" type="button">
+            <span class="radial-icon info-icon" aria-hidden="true">i</span><span>ABOUT</span>
+          </button>
+          <button class="radial-item item-exit menu-action" data-action="exit" type="button">
+            <span class="radial-icon exit-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M8 4h20v40H8zM28 24h16m-7-7 7 7-7 7"/></svg>
+            </span><span>EXIT</span>
+          </button>
+        </section>
+      </div>
+
+      <footer class="bottom-bar">
+        <div class="bottom-rule"><span class="rule-left"></span><b>⚜</b><span class="rule-right"></span></div>
+        <div class="bottom-row">
+          <button class="hint hint-left" id="hideNav" type="button"><kbd>X</kbd><span>Hide Navigation</span></button>
+          <div class="tagline">TOHSAKA’S STORY BEGINS...</div>
+          <button class="hint hint-right" id="backButton" type="button"><kbd>B</kbd><span>Back</span></button>
+        </div>
+      </footer>
+
+      <section class="dialog" id="dialog" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+        <div class="dialog-frame">
+          <button class="dialog-close" id="dialogClose" type="button" aria-label="Close">×</button>
+          <div class="dialog-kicker">FATE / STAY NIGHT</div>
+          <h2 id="dialogTitle">STORY</h2>
+          <div class="dialog-divider">✦</div>
+          <div class="dialog-content" id="dialogContent"></div>
+          <div class="dialog-footer">⚜ &nbsp; THE HOLY GRAIL WAR &nbsp; ⚜</div>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
   </div>
 
-  <div class="controls-guide">
-    <div class="control-card">
-      <h3>Menu Navigation</h3>
-      <ul>
-        <li><span class="kbd">↑</span> / <span class="kbd">↓</span> : Navigate menu items</li>
-        <li><span class="kbd">←</span> / <span class="kbd">→</span> : Change selected character</li>
-        <li><span class="kbd">Enter</span> : Confirm / Select</li>
-        <li><span class="kbd">Esc</span> : Exit / Back</li>
-      </ul>
-    </div>
-    <div class="control-card">
-      <h3>Player 1 Controls</h3>
-      <ul>
-        <li><span class="kbd">←</span> / <span class="kbd">→</span> : Movement</li>
-        <li><span class="kbd">↑</span> : Jump (Release early for short-hop)</li>
-        <li><span class="kbd">↓</span> : Attack</li>
-      </ul>
-    </div>
-    <div class="control-card">
-      <h3>Player 2 Controls (2P Mode)</h3>
-      <ul>
-        <li><span class="kbd">A</span> / <span class="kbd">D</span> : Movement</li>
-        <li><span class="kbd">W</span> : Jump</li>
-        <li><span class="kbd">S</span> : Attack</li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- Modular ES6 Application Entry Point -->
+  <script src="script.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
