@@ -16,6 +16,7 @@ export class FateGame {
   constructor() {
     this.canvas = document.getElementById('gameCanvas');
     this.ctx = this.canvas.getContext('2d');
+    this.appShell = document.getElementById('appShell');
     this.ctx.imageSmoothingEnabled = false;
 
     this.scenes = {
@@ -36,6 +37,7 @@ export class FateGame {
   async init() {
     await assets.loadAll();
     this.currentScene.onEnter();
+    this.syncMenuUI();
     requestAnimationFrame(this.loop.bind(this));
   }
 
@@ -44,89 +46,98 @@ export class FateGame {
     if (this.currentScene && this.currentScene.onEnter) {
       this.currentScene.onEnter();
     }
+    this.syncMenuUI();
+  }
+
+  syncMenuUI() {
+    const visible = this.currentScene === this.scenes[State.MAIN_MENU];
+    this.appShell?.classList.toggle('game-active', !visible);
+    window.dispatchEvent(new CustomEvent('fate:menustate', {
+      detail: { visible }
+    }));
+    window.dispatchEvent(new CustomEvent('fate:audiostate', {
+      detail: { music: assets.musicEnabled, sfx: assets.sfxEnabled }
+    }));
   }
 
   startSinglePlayer(charIndex) {
     this.currentScene = new SinglePlayerGameScene(this, charIndex);
     this.currentScene.onEnter();
+    this.syncMenuUI();
   }
 
   startTwoPlayer(p1Index, p2Index) {
     this.currentScene = new TwoPlayerGameScene(this, p1Index, p2Index);
     this.currentScene.onEnter();
+    this.syncMenuUI();
   }
 
   gameOver(win, character) {
     this.currentScene = new GameOverScene(this, win, character);
     this.currentScene.onEnter();
+    this.syncMenuUI();
   }
 
   bindEvents() {
     window.addEventListener('keydown', (e) => {
-      // Prevent browser scroll on arrow keys
+      // The HTML menu owns keyboard navigation while it is visible.
+      if (this.currentScene === this.scenes[State.MAIN_MENU]) return;
+
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
         e.preventDefault();
       }
-      if (this.currentScene.handleKeyDown) {
+
+      if (this.currentScene?.handleKeyDown) {
         this.currentScene.handleKeyDown(e.key);
-      } else if (this.currentScene.handleInput) {
+      } else if (this.currentScene?.handleInput) {
         this.currentScene.handleInput(e.key);
       }
     });
 
     window.addEventListener('keyup', (e) => {
-      if (this.currentScene.handleKeyUp) {
+      if (this.currentScene === this.scenes[State.MAIN_MENU]) return;
+      if (this.currentScene?.handleKeyUp) {
         this.currentScene.handleKeyUp(e.key);
       }
     });
 
-    // Start overlay / Audio Unlock (music stays off by default)
-    const startBtn = document.getElementById('startBtn');
-    const overlay = document.getElementById('startOverlay');
-    if (startBtn && overlay) {
-      startBtn.addEventListener('click', () => {
+    // Bridge the new HTML menu to the existing scene manager.
+    window.addEventListener('fate:mode', (event) => {
+      const mode = event.detail?.mode;
+      if (mode === 'story') {
         assets.unlockAudio();
-        overlay.classList.add('hidden');
-        startBtn.blur();
-      });
-    }
-
-    // Persistent Music & SFX toggle buttons
-    const musicBtn = document.getElementById('musicToggleBtn');
-    const sfxBtn = document.getElementById('sfxToggleBtn');
-
-    const syncAudioButtons = () => {
-      if (musicBtn) {
-        musicBtn.textContent = `Music: ${assets.musicEnabled ? 'ON' : 'OFF'}`;
-        musicBtn.setAttribute('aria-pressed', String(assets.musicEnabled));
-        musicBtn.classList.toggle('active', assets.musicEnabled);
+        this.switchScene(State.SINGLE_PLAYER_MENU);
+      } else if (mode === 'versus') {
+        assets.unlockAudio();
+        this.switchScene(State.TWO_PLAYER_MENU);
       }
-      if (sfxBtn) {
-        sfxBtn.textContent = `Sound FX: ${assets.sfxEnabled ? 'ON' : 'OFF'}`;
-        sfxBtn.setAttribute('aria-pressed', String(assets.sfxEnabled));
-        sfxBtn.classList.toggle('active', assets.sfxEnabled);
-      }
-      if (this.scenes[State.MAIN_MENU]) {
-        this.scenes[State.MAIN_MENU].options[2] = `Sound FX: ${assets.sfxEnabled ? 'On' : 'Off'}`;
-      }
-    };
+    });
 
-    assets.onAudioStateChange = syncAudioButtons;
-    syncAudioButtons();
+    // Backward-compatible event for any future menu control using fate:start.
+    window.addEventListener('fate:start', () => {
+      assets.unlockAudio();
+      this.switchScene(State.SINGLE_PLAYER_MENU);
+    });
 
-    if (musicBtn) {
-      musicBtn.addEventListener('click', () => {
+    window.addEventListener('fate:audiochange', (event) => {
+      const { type, enabled } = event.detail || {};
+
+      if (type === 'music' && Boolean(enabled) !== assets.musicEnabled) {
         assets.toggleMusic();
-        musicBtn.blur();
-      });
-    }
-
-    if (sfxBtn) {
-      sfxBtn.addEventListener('click', () => {
+      } else if (type === 'sfx' && Boolean(enabled) !== assets.sfxEnabled) {
         assets.toggleMute();
-        sfxBtn.blur();
-      });
-    }
+      }
+
+      window.dispatchEvent(new CustomEvent('fate:audiostate', {
+        detail: { music: assets.musicEnabled, sfx: assets.sfxEnabled }
+      }));
+    });
+
+    assets.onAudioStateChange = () => {
+      window.dispatchEvent(new CustomEvent('fate:audiostate', {
+        detail: { music: assets.musicEnabled, sfx: assets.sfxEnabled }
+      }));
+    };
   }
 
   loop(currentTime) {
