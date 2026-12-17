@@ -41,6 +41,8 @@ class AssetManager {
 
   async loadAll() {
     const imageList = [
+      //BackGround
+      ['castle_background', 'assets/sprites/castle_background.png'],
       // Environments & HUD
       ['night', 'assets/sprites/night.png'],
       ['blue', 'assets/sprites/blue.png'],

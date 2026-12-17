@@ -6,8 +6,8 @@
 
 import { SCREEN_WIDTH, SCREEN_HEIGHT, State } from './config.js';
 import { assets } from './assets.js';
-import { MainMenuScene } from './scenes/main_menu.js';
-import { SinglePlayerMenuScene, TwoPlayerMenuScene } from './scenes/character_select.js';
+import { MainMenuScene } from './scenes/main_menu.js?v=2';
+import { SinglePlayerMenuScene, TwoPlayerMenuScene } from './scenes/character_select.js?v=2';
 import { SinglePlayerGameScene } from './scenes/single_player.js';
 import { TwoPlayerGameScene } from './scenes/two_player.js';
 import { GameOverScene } from './scenes/game_over.js';

@@ -12,6 +12,7 @@ import { Saber, Archer, Caster, Assassin } from '../entities/servants.js';
 import { AIController } from '../entities/ai.js';
 import { drawPlayerHUD } from '../ui/hud.js';
 import { HitEffectManager } from '../ui/effects.js';
+import { drawCastleParallax } from '../world/background.js';
 
 export class SinglePlayerGameScene {
   constructor(game, charIndex) {
@@ -89,8 +90,9 @@ export class SinglePlayerGameScene {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#646464';
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    // ctx.fillStyle = '#646464';
+    // ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    drawCastleParallax(ctx, this.camera);
 
     // Draw game world
     this.obstacles.forEach(ob => ob.draw(ctx, this.camera));
